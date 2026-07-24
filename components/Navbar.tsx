@@ -47,10 +47,10 @@ export default function Navbar() {
   if (!mounted) return null;
 
   return (
-    <nav className="relative w-full px-4 md:px-8 py-4 sm:py-6 flex items-center justify-between z-50 overflow-hidden">
+    <nav className="relative w-full px-4 md:px-8 py-4 sm:py-6 flex items-center justify-between z-50">
       
-      {/* Background Glow Logo - Hidden on mobile to prevent text overlapping */}
-      <div className="absolute inset-0 hidden sm:flex items-center justify-center pointer-events-none z-0">
+      {/* Background Glow Logo - Hidden on mobile */}
+      <div className="absolute inset-0 hidden sm:flex items-center justify-center pointer-events-none z-0 overflow-hidden">
         <img 
           src={theme === 'dark' ? "/studentified4-removebg-preview.png" : "/studentified3.jpg"} 
           alt="Glow Logo" 
@@ -80,17 +80,23 @@ export default function Navbar() {
           <div className="relative" ref={dropdownRef}>
             <button 
               onClick={() => setShowDropdown(!showDropdown)}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center font-bold text-xs"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center font-bold text-xs cursor-pointer hover:opacity-90 transition"
             >
               {initials}
             </button>
             
             {showDropdown && (
-              <div className="absolute right-0 mt-2 w-32 bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] rounded-xl shadow-xl py-2 z-50">
-                <Link href="/account" className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition">Account</Link>
+              <div className="absolute right-0 mt-3 w-36 bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] rounded-2xl shadow-2xl py-2 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <Link 
+                  href="/account" 
+                  onClick={() => setShowDropdown(false)}
+                  className="block px-4 py-2 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition"
+                >
+                  Account
+                </Link>
                 <button 
                   onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 text-red-500 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition"
+                  className="block w-full text-left px-4 py-2 text-xs font-semibold text-red-500 hover:bg-gray-100 dark:hover:bg-[#2a2a2a] transition"
                 >
                   Logout
                 </button>
@@ -101,7 +107,7 @@ export default function Navbar() {
           <Link href="/auth?mode=signup" className="hover:opacity-60 transition">Signup</Link>
         )}
 
-        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-1 hover:opacity-60 transition shrink-0">
+        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-1 hover:opacity-60 transition shrink-0 cursor-pointer">
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
       </div>
