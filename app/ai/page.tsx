@@ -88,7 +88,7 @@ export default function AIChatPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // 1. Prevent Hydration Mismatch by reading localStorage after initial mount
+  // Prevent Hydration Mismatch by reading localStorage after initial mount
   useEffect(() => {
     setMounted(true);
 
@@ -173,52 +173,27 @@ export default function AIChatPage() {
     setLoading(true);
 
     /* =========================================================================
-       🤖 MOCK MODE FOR TODAY (Uncomment Bionic API Fetch block below tomorrow)
+       🚀 LIVE GEMMA API ROUTE CALL (Passing Full Messages Array)
        ========================================================================= */
-    setTimeout(() => {
-      const responsePrompt = fileNames.length > 0 
-        ? `I have received and parsed your ${fileNames.length} file attachment(s) (${fileNames.join(', ')}). Based on my preliminary analysis, your documents align with your course curriculum requirements!` 
-        : `I analyzed your query regarding "${input}". As Studie, your AI guide, I recommend focusing on modular component structures and keeping your state synchronized across your application workflows.`;
-
-      const aiResponse = { 
-        role: 'assistant', 
-        content: responsePrompt 
-      };
-      
-      const finalizedChats = updatedChats.map(chat => {
-        if (chat.id === activeChatId) {
-          return { ...chat, messages: [...chat.messages, aiResponse] };
-        }
-        return chat;
-      });
-
-      setChats(finalizedChats);
-      setLoading(false);
-    }, 1500);
-
-    /* =========================================================================
-       🚀 TOMORROW: UNCOMMENT THIS LIVE BIONIC MODEL API BLOCK
-       =========================================================================
     try {
-      const formData = new FormData();
-      formData.append('prompt', input);
-      attachments.forEach((file) => formData.append('files', file));
-
-      const response = await fetch('http://127.0.0.1:8080/v1/chat/completions', {
+      const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gemma-2-2b-it',
-          messages: updatedMessages,
-          temperature: 0.7,
-        }),
+        body: JSON.stringify({ messages: updatedMessages }),
       });
 
       const data = await response.json();
-      const replyContent = data.choices[0]?.message?.content || "No response received from local model.";
 
-      const aiResponse = { role: 'assistant', content: replyContent };
-      
+      if (data.error) {
+        toast.error(data.error);
+        return;
+      }
+
+      const aiResponse = { 
+        role: 'assistant', 
+        content: data.reply || "No response received from Gemma." 
+      };
+
       const finalizedChats = updatedChats.map(chat => {
         if (chat.id === activeChatId) {
           return { ...chat, messages: [...chat.messages, aiResponse] };
@@ -228,12 +203,11 @@ export default function AIChatPage() {
 
       setChats(finalizedChats);
     } catch (err) {
-      console.error("Local Bionic Server Error:", err);
-      toast.error("Could not connect to local Bionic server.");
+      console.error("Chat Error:", err);
+      toast.error("Could not connect to AI server.");
     } finally {
       setLoading(false);
     }
-    ========================================================================= */
   };
 
   const startNewChat = () => {
@@ -319,7 +293,7 @@ export default function AIChatPage() {
 
         <div className="border-t border-gray-200 dark:border-[#333] pt-4 space-y-2 w-64">
           <div className="flex items-center gap-3 px-3 py-2 text-xs font-semibold opacity-60">
-            <Sparkles size={14} className="text-amber-500" /> Studie Interface (Interactive Demo)
+            <Sparkles size={14} className="text-amber-500" /> Studie Interface (Gemma Powered)
           </div>
         </div>
       </aside>
@@ -374,7 +348,7 @@ export default function AIChatPage() {
                 <Sparkles size={18} />
               </div>
               <div className="p-4 rounded-2xl bg-gray-100 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] text-sm opacity-60">
-                Studie is analyzing files & thinking...
+                Studie is analyzing your prompt with Gemma 4...
               </div>
             </div>
           )}
@@ -444,7 +418,7 @@ export default function AIChatPage() {
 
             <div className="flex items-center justify-between px-2 text-[11px] opacity-40">
               <span>Supports PDFs, Videos & Images (Max 10 files)</span>
-              <span>Studie AI Assistant • Interactive Demo</span>
+              <span>Studie AI Assistant • Gemma Powered</span>
             </div>
           </div>
 
