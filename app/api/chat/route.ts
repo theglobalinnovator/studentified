@@ -308,6 +308,6 @@ export async function POST(req: Request) {
         : error?.message || 'Failed to generate response.';
 
     console.error(`[/api/chat] error after ${Date.now() - startedAt}ms:`, error);
-    return NextResponse.json({ error: userMessage }, { statusCode });
+    return NextResponse.json({ error: userMessage }, { status: statusCode });
   }
 }
