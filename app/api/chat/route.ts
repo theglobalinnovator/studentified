@@ -10,6 +10,12 @@ const ALLOWED_MODELS = [
 ] as const;
 
 type AllowedModel = (typeof ALLOWED_MODELS)[number];
+type GeminiRole = 'user' | 'model';
+
+interface GeminiHistoryItem {
+  role: GeminiRole;
+  parts: Array<{ text: string }>;
+}
 
 const BASE_SYSTEM_INSTRUCTION = `You are Studie, a sharp, friendly AI study companion built for Studentified.
 
@@ -141,7 +147,7 @@ async function buildMemorySummary(
 async function callModelOnce(
   ai: GoogleGenAI,
   modelName: string,
-  history: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+  history: GeminiHistoryItem[],
   userMessage: string,
   memorySummary: string,
   timeoutMs: number
@@ -171,7 +177,7 @@ async function callModelOnce(
 async function generateWithRetryAndFallback(
   ai: GoogleGenAI,
   selectedModel: AllowedModel,
-  history: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+  history: GeminiHistoryItem[],
   userMessage: string,
   memorySummary: string
 ): Promise<{ reply: string; modelUsed: string }> {
@@ -243,10 +249,14 @@ export async function POST(req: Request) {
     const recentPrior = priorMessages.slice(-RECENT_WINDOW);
     const olderPrior = priorMessages.slice(0, -RECENT_WINDOW);
 
-    const formattedRecentHistory = recentPrior.map((m) => ({
-      role: m.role,
-      parts: [{ text: m.content }],
-    }));
+    const formattedRecentHistory: GeminiHistoryItem[] = recentPrior
+      .filter((m): m is ChatMsg & { role: GeminiRole } =>
+        m.role === 'user' || m.role === 'model'
+      )
+      .map((m) => ({
+        role: m.role,
+        parts: [{ text: m.content }],
+      }));
 
     while (
       formattedRecentHistory.length > 0 &&
@@ -300,6 +310,6 @@ export async function POST(req: Request) {
         : error?.message || 'Failed to generate response.';
 
     console.error(`[/api/chat] error after ${Date.now() - startedAt}ms:`, error);
-    return NextResponse.json({ error: userMessage }, { status: statusCode });
+    return NextResponse.json({ error: userMessage }, { statusCode });
   }
 }
