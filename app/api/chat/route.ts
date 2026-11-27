@@ -249,12 +249,12 @@ export async function POST(req: Request) {
     const recentPrior = priorMessages.slice(-RECENT_WINDOW);
     const olderPrior = priorMessages.slice(0, -RECENT_WINDOW);
 
-    const formattedRecentHistory: GeminiHistoryItem[] = recentPrior
+    const formattedRecentHistory = recentPrior
       .filter((m) => m.content.trim().length > 0)
       .map((m) => ({
         role: (m.role === 'user' ? 'user' : 'model') as GeminiRole,
         parts: [{ text: m.content }],
-      }));
+      })) as GeminiHistoryItem[];
 
     while (
       formattedRecentHistory.length > 0 &&
