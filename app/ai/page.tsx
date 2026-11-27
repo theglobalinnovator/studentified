@@ -48,7 +48,7 @@ function DynamicWelcomeHeader() {
   }, [phrases.length]);
 
   return (
-    <div className="h-16 flex items-center justify-center text-center px-4">
+    <div className="h-14 md:h-16 flex items-center justify-center text-center px-4 shrink-0">
       <AnimatePresence mode="wait">
         <motion.h2
           key={phrases[index]}
@@ -56,7 +56,7 @@ function DynamicWelcomeHeader() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.5 }}
-          className="text-xl md:text-2xl font-bold italic-serif italic text-[#3B3026] dark:text-[#EAEAEA]"
+          className="text-lg md:text-2xl font-bold italic-serif italic text-[#3B3026] dark:text-[#EAEAEA] line-clamp-2"
         >
           {phrases[index]}
         </motion.h2>
@@ -95,7 +95,7 @@ const DEFAULT_CHATS = [
 
 export default function AIChatPage() {
   const [mounted, setMounted] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userPic, setUserPic] = useState<string | null>(null);
 
   const [chats, setChats] = useState<any[]>(DEFAULT_CHATS);
@@ -112,6 +112,7 @@ export default function AIChatPage() {
 
   useEffect(() => {
     setMounted(true);
+    setSidebarOpen(window.innerWidth >= 768);
 
     const pic = localStorage.getItem('mentor_pic');
     if (pic) setUserPic(pic);
@@ -167,6 +168,12 @@ export default function AIChatPage() {
       scrollToBottom();
     }
   }, [activeChat?.messages, loading, mounted]);
+
+  const closeSidebarOnMobile = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -321,6 +328,7 @@ export default function AIChatPage() {
     };
     setChats([newChat, ...chats]);
     setActiveChatId(newChat.id);
+    closeSidebarOnMobile();
   };
 
   const deleteChat = (e: React.MouseEvent, chatId: number) => {
@@ -346,12 +354,22 @@ export default function AIChatPage() {
   if (!mounted) return null;
 
   return (
-    <div className="flex h-screen bg-white dark:bg-[#121212] text-black dark:text-white transition-colors duration-300 overflow-hidden">
+    <div className="flex h-dvh bg-white dark:bg-[#121212] text-black dark:text-white transition-colors duration-300 overflow-hidden relative">
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/60 z-20 md:hidden"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`${
-          sidebarOpen ? 'w-72' : 'w-0 -translate-x-full'
-        } transition-all duration-300 border-r border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#181818] flex flex-col justify-between p-4 z-20 shrink-0 overflow-hidden`}
+        className={`fixed md:static inset-y-0 left-0 z-30 h-full border-r border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#181818] flex flex-col justify-between p-4 shrink-0 transition-all duration-300 ${
+          sidebarOpen
+            ? 'w-72 translate-x-0'
+            : 'w-72 -translate-x-full md:w-0 md:p-0 md:border-none md:overflow-hidden'
+        }`}
       >
         <div className="space-y-6 w-64">
           <div className="flex items-center justify-between">
@@ -384,7 +402,10 @@ export default function AIChatPage() {
               {chats.map((chat) => (
                 <div
                   key={chat.id}
-                  onClick={() => setActiveChatId(chat.id)}
+                  onClick={() => {
+                    setActiveChatId(chat.id);
+                    closeSidebarOnMobile();
+                  }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition group ${
                     activeChatId === chat.id
                       ? 'bg-[#3B3026] text-white dark:bg-white dark:text-[#3B3026]'
@@ -415,27 +436,29 @@ export default function AIChatPage() {
       </aside>
 
       {/* Main Chat Panel */}
-      <main className="flex-1 flex flex-col h-full relative">
-        <header className="h-16 border-b border-gray-200 dark:border-[#333] flex items-center justify-between px-6 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-md z-10">
-          <div className="flex items-center gap-4">
+      <main className="flex-1 flex flex-col h-full min-w-0 relative">
+        <header className="h-16 border-b border-gray-200 dark:border-[#333] flex items-center justify-between px-4 md:px-6 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-md z-10 shrink-0 gap-2">
+          <div className="flex items-center gap-2 md:gap-4 min-w-0">
             {!sidebarOpen && (
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1e1e1e] transition"
+                className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-[#1e1e1e] transition shrink-0"
               >
                 <PanelLeftOpen size={18} />
               </button>
             )}
-            <h1 className="font-bold italic-serif text-lg tracking-wide">Chat with Studie</h1>
+            <h1 className="font-bold italic-serif text-base md:text-lg tracking-wide truncate">
+              Chat with Studie
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3 shrink-0">
             <select
               aria-label="Select Gemini model"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
               disabled={loading}
-              className="px-3 py-1.5 rounded-xl text-xs md:text-sm font-medium bg-gray-100 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] outline-none cursor-pointer disabled:opacity-50"
+              className="px-2.5 md:px-3 py-1.5 rounded-xl text-xs md:text-sm font-medium bg-gray-100 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] outline-none cursor-pointer disabled:opacity-50"
             >
               {MODEL_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -444,7 +467,7 @@ export default function AIChatPage() {
               ))}
             </select>
 
-            <div className="w-9 h-9 rounded-full bg-[#3B3026] text-white dark:bg-white dark:text-[#3B3026] flex items-center justify-center font-bold text-sm overflow-hidden border border-gray-200 dark:border-[#333]">
+            <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#3B3026] text-white dark:bg-white dark:text-[#3B3026] flex items-center justify-center font-bold text-xs md:text-sm overflow-hidden border border-gray-200 dark:border-[#333] shrink-0">
               {userPic ? (
                 <img src={userPic} alt="User" className="w-full h-full object-cover" />
               ) : (
@@ -460,15 +483,17 @@ export default function AIChatPage() {
           {activeChat?.messages?.map((msg: any, index: number) => (
             <div
               key={index}
-              className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              className={`flex gap-3 md:gap-4 ${
+                msg.role === 'user' ? 'justify-end' : 'justify-start'
+              }`}
             >
               {msg.role === 'assistant' && (
-                <div className="w-9 h-9 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center shrink-0 font-bold">
-                  <Sparkles size={18} />
+                <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center shrink-0 font-bold">
+                  <Sparkles size={16} />
                 </div>
               )}
               <div
-                className={`p-5 rounded-3xl max-w-2xl text-sm md:text-base leading-relaxed whitespace-pre-wrap ${
+                className={`p-4 md:p-5 rounded-3xl max-w-[82%] md:max-w-2xl text-sm md:text-base leading-relaxed whitespace-pre-wrap break-words ${
                   msg.role === 'user'
                     ? 'bg-[#3B3026] text-white dark:bg-white dark:text-[#3B3026] rounded-tr-none'
                     : 'bg-gray-100 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] rounded-tl-none'
@@ -477,7 +502,7 @@ export default function AIChatPage() {
                 {msg.content}
               </div>
               {msg.role === 'user' && (
-                <div className="w-9 h-9 rounded-full bg-gray-300 dark:bg-[#333] flex items-center justify-center shrink-0 font-bold text-sm overflow-hidden border border-gray-200 dark:border-[#333]">
+                <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gray-300 dark:bg-[#333] flex items-center justify-center shrink-0 font-bold text-xs md:text-sm overflow-hidden border border-gray-200 dark:border-[#333]">
                   {userPic ? (
                     <img src={userPic} alt="User" className="w-full h-full object-cover" />
                   ) : (
@@ -489,9 +514,9 @@ export default function AIChatPage() {
           ))}
 
           {loading && (
-            <div className="flex gap-4 items-center">
-              <div className="w-9 h-9 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center shrink-0 font-bold animate-pulse">
-                <Sparkles size={18} />
+            <div className="flex gap-3 md:gap-4 items-center">
+              <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026] flex items-center justify-center shrink-0 font-bold animate-pulse">
+                <Sparkles size={16} />
               </div>
               <div className="p-4 rounded-2xl bg-gray-100 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] text-sm opacity-60">
                 Studie is analyzing your prompt with {getModelLabel(selectedModel)}...
@@ -501,7 +526,7 @@ export default function AIChatPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="p-4 md:p-6 bg-gradient-to-t from-white dark:from-[#121212] via-white/80 dark:via-[#121212]/80 to-transparent">
+        <div className="p-3 md:p-6 bg-gradient-to-t from-white dark:from-[#121212] via-white/80 dark:via-[#121212]/80 to-transparent shrink-0">
           <div className="max-w-3xl mx-auto space-y-2">
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2 p-2 bg-gray-100 dark:bg-[#1a1a1a] rounded-xl border border-gray-200 dark:border-[#333]">
@@ -526,7 +551,7 @@ export default function AIChatPage() {
 
             <form
               onSubmit={handleSend}
-              className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] shadow-lg"
+              className="flex items-center gap-2 md:gap-3 p-2.5 md:p-3 rounded-2xl bg-gray-50 dark:bg-[#1e1e1e] border border-gray-200 dark:border-[#333] shadow-lg"
             >
               <input
                 type="file"
@@ -541,7 +566,7 @@ export default function AIChatPage() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={attachments.length >= 10 || loading}
                 title="Attach PDF, video, or image (Max 10 files)"
-                className="p-2.5 rounded-xl hover:bg-gray-200 dark:hover:bg-[#2c2c2c] transition opacity-70 hover:opacity-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="p-2 md:p-2.5 rounded-xl hover:bg-gray-200 dark:hover:bg-[#2c2c2c] transition opacity-70 hover:opacity-100 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
               >
                 <Paperclip size={18} />
               </button>
@@ -552,15 +577,15 @@ export default function AIChatPage() {
                 placeholder={
                   attachments.length > 0
                     ? 'Ask Studie about these files...'
-                    : 'Ask Studie anything or attach up to 10 files (PDFs, images, videos)...'
+                    : 'Ask Studie anything or attach files...'
                 }
-                className="w-full bg-transparent outline-none px-2 text-sm md:text-base"
+                className="w-full min-w-0 bg-transparent outline-none px-1 md:px-2 text-sm md:text-base"
               />
 
               <button
                 type="submit"
                 disabled={(!input.trim() && attachments.length === 0) || loading}
-                className={`p-3 rounded-xl transition ${
+                className={`p-2.5 md:p-3 rounded-xl transition shrink-0 ${
                   (input.trim() || attachments.length > 0) && !loading
                     ? 'bg-[#3B3026] dark:bg-white text-white dark:text-[#3B3026]'
                     : 'bg-gray-200 dark:bg-[#333] opacity-40 cursor-not-allowed'
@@ -570,9 +595,9 @@ export default function AIChatPage() {
               </button>
             </form>
 
-            <div className="flex items-center justify-between px-2 text-[11px] opacity-40">
-              <span>Supports PDFs, Videos & Images (Max 10 files)</span>
-              <span>Studie AI Assistant • {activeModelLabel}</span>
+            <div className="flex items-center justify-between px-2 text-[11px] opacity-40 gap-2">
+              <span className="truncate">Supports PDFs, Videos & Images (Max 10 files)</span>
+              <span className="truncate">Studie AI Assistant • {activeModelLabel}</span>
             </div>
           </div>
         </div>
