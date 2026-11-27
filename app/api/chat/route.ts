@@ -250,11 +250,9 @@ export async function POST(req: Request) {
     const olderPrior = priorMessages.slice(0, -RECENT_WINDOW);
 
     const formattedRecentHistory: GeminiHistoryItem[] = recentPrior
-      .filter((m): m is ChatMsg & { role: GeminiRole } =>
-        m.role === 'user' || m.role === 'model'
-      )
+      .filter((m) => m.content.trim().length > 0)
       .map((m) => ({
-        role: m.role,
+        role: (m.role === 'user' ? 'user' : 'model') as GeminiRole,
         parts: [{ text: m.content }],
       }));
 
